@@ -553,6 +553,60 @@ html:has(.work-detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
 .work-detail::backdrop { background: #05070cdb; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .work-detail[open] {
+    --work-detail-motion-duration: 420ms;
+    --work-detail-motion-easing: cubic-bezier(.22, 1, .36, 1);
+    animation: work-detail-enter var(--work-detail-motion-duration) var(--work-detail-motion-easing) both;
+  }
+
+  .work-detail[open]::backdrop {
+    animation: work-detail-backdrop-enter var(--work-detail-motion-duration) ease-out both;
+  }
+
+  .work-detail[open].is-closing {
+    animation: work-detail-exit var(--work-detail-motion-duration) var(--work-detail-motion-easing) both;
+  }
+
+  .work-detail[open].is-closing::backdrop {
+    animation: work-detail-backdrop-exit var(--work-detail-motion-duration) ease-out both;
+  }
+}
+
+@keyframes work-detail-enter {
+  from {
+    opacity: 0;
+    transform: translateY(clamp(2.5rem, 8vh, 5rem));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes work-detail-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes work-detail-exit {
+  from {
+    opacity: var(--work-detail-exit-opacity);
+    transform: var(--work-detail-exit-transform);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(clamp(2.5rem, 8vh, 5rem));
+  }
+}
+
+@keyframes work-detail-backdrop-exit {
+  from { opacity: var(--work-detail-exit-backdrop-opacity); }
+  to { opacity: 0; }
+}
+
 .work-detail-bar {
   position: sticky;
   z-index: 1;
@@ -567,7 +621,31 @@ html:has(.work-detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
 }
 
 .work-detail-bar p { color: var(--accent-text); font-size: .875rem; }
-.work-detail-close { min-width: 44px; min-height: 44px; font-size: 20px; line-height: 1; }
+.work-detail-close {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.work-detail-close-icon {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+.work-detail-close-icon::before,
+.work-detail-close-icon::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+}
+
+.work-detail-close-icon::before { transform: rotate(45deg); }
+.work-detail-close-icon::after { transform: rotate(-45deg); }
 
 .work-detail-content {
   padding: clamp(1.375rem, 4vw, 3.5rem);

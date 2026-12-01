@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Miho Goto — Web and Graphic Designer. Portfolio 2026.">
   <meta name="theme-color" content="#101010">
-  <title>Miho Goto — Portfolio 2026</title>
+  <title>Goto — Portfolio 2026</title>
   <link rel="icon" href="assets/featured-nijigen.webp" type="image/webp">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="works.css">
@@ -14,6 +14,7 @@
   <script src="works-intro.js" defer></script>
   <script src="works.js" type="module"></script>
 </head>
+
 <body>
   <header class="masthead">
     <div class="masthead-inner">
@@ -24,6 +25,7 @@
       </nav>
     </div>
   </header>
+
   <main>
     <div class="works-flight-layer" aria-hidden="true">
       <canvas class="works-flight" hidden></canvas>
@@ -131,6 +133,7 @@
         </div>
       </section>
     </section>
+
     <section id="web-site" class="works" aria-labelledby="web-site-title" lang="ja">
       <div class="works-inner">
         <header class="works-heading">
@@ -173,6 +176,7 @@
       </div>
       <div class="works-scroll-distance" aria-hidden="true"></div>
     </section>
+
     <section id="illustration" class="works-illustration" aria-labelledby="illustration-title" lang="ja">
       <div class="works-inner">
         <header class="illustration-heading">
@@ -181,14 +185,14 @@
         <div class="illustration-grid">
           <article class="illustration-project" aria-labelledby="new-year-title">
             <div class="illustration-image">
-              <img src="assets/works/new-year-2025.webp" width="1800" height="1216" loading="lazy" decoding="async" alt="花と白蛇に囲まれた、赤い着物の人物">
+              <img src="assets/works/new-year-2025.webp" width="1800" height="1216" loading="lazy" decoding="async" alt="【社内】年賀状イラスト 2025">
             </div>
             <h4 id="new-year-title" class="illustration-project-title">【社内】年賀状イラスト 2025</h4>
             <button type="button" class="work-detail-trigger" data-illustration-detail="new-year" aria-haspopup="dialog" hidden><span class="work-detail-label">作品詳細を見る</span><span class="work-detail-plus" aria-hidden="true">+</span></button>
           </article>
           <article class="illustration-project" aria-labelledby="nijigen-title">
             <div class="illustration-image illustration-image-nijigen">
-              <img src="assets/works/nijigen-art.webp" width="1600" height="1413" loading="lazy" decoding="async" alt="虹色の軌跡の中を舞う、青い髪のキャラクター">
+              <img src="assets/works/nijigen-art.webp" width="1600" height="1413" loading="lazy" decoding="async" alt="にじげん webサイト メインビジュアルイラスト">
             </div>
             <h4 id="nijigen-title" class="illustration-project-title">にじげん webサイト メインビジュアルイラスト</h4>
             <button type="button" class="work-detail-trigger" data-illustration-detail="nijigen" aria-haspopup="dialog" hidden><span class="work-detail-label">作品詳細を見る</span><span class="work-detail-plus" aria-hidden="true">+</span></button>
@@ -196,6 +200,7 @@
         </div>
       </div>
     </section>
+
     <section id="profile" class="profile" aria-labelledby="profile-title" lang="ja" tabindex="-1">
       <div class="profile-inner">
         <h2 id="profile-title" class="profile-title" lang="en">Profile</h2>
@@ -219,14 +224,16 @@
     </section>
     <div class="field-grid" aria-hidden="true"></div>
   </main>
+
   <footer class="site-footer">
     <p class="site-copyright">©goto portfolio</p>
   </footer>
+
   <dialog class="work-detail" lang="ja" aria-labelledby="work-detail-title">
     <div class="work-detail-bar">
       <p data-detail-category></p>
       <form method="dialog">
-        <button class="work-detail-close" aria-label="作品詳細を閉じる"><span aria-hidden="true">×</span></button>
+        <button class="work-detail-close" aria-label="作品詳細を閉じる"><span class="work-detail-close-icon" aria-hidden="true"></span></button>
       </form>
     </div>
     <article class="work-detail-content">
@@ -248,5 +255,6 @@
       </nav>
     </article>
   </dialog>
+
 </body>
 </html>
