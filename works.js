@@ -1,5 +1,58 @@
 import { initWorkDetails } from "./work-details.js";
 
+function initWorkCursor() {
+  const pointerCanHover = matchMedia("(any-hover: hover) and (any-pointer: fine)");
+  const cursor = document.createElement("span");
+  cursor.className = "work-cursor";
+  cursor.lang = "en";
+  cursor.setAttribute("aria-hidden", "true");
+  document.body.append(cursor);
+
+  let point;
+
+  function update() {
+    const target = point && document.elementFromPoint(point.x, point.y)?.closest("a[href], [data-work-cursor]");
+    if (!pointerCanHover.matches || !target) {
+      cursor.classList.remove("is-visible");
+      return;
+    }
+
+    const label = target.dataset.workCursor ?? (target.getAttribute("href")?.startsWith("#") ? "View" : "Open");
+    if (cursor.textContent !== label) cursor.textContent = label;
+    const dialog = target.closest(".work-detail");
+    const parent = dialog ?? document.body;
+    if (cursor.parentElement !== parent) parent.append(cursor);
+    cursor.classList.toggle("is-in-dialog", Boolean(dialog));
+
+    const bounds = dialog?.getBoundingClientRect();
+    const x = dialog ? point.x - bounds.left - dialog.clientLeft + dialog.scrollLeft : point.x;
+    const y = dialog ? point.y - bounds.top - dialog.clientTop + dialog.scrollTop : point.y;
+    cursor.style.setProperty("--work-cursor-x", x + "px");
+    cursor.style.setProperty("--work-cursor-y", y + "px");
+    cursor.classList.add("is-visible");
+  }
+
+  function reset() {
+    point = null;
+    cursor.classList.remove("is-visible");
+  }
+
+  document.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch") {
+      reset();
+      return;
+    }
+
+    point = { x: event.clientX, y: event.clientY };
+    update();
+  });
+
+  document.addEventListener("pointerleave", reset);
+  document.addEventListener("pointerdown", reset);
+  window.addEventListener("blur", reset);
+  window.addEventListener("scroll", update, { capture: true, passive: true });
+}
+
 (() => {
   "use strict";
 
@@ -7,17 +60,24 @@ import { initWorkDetails } from "./work-details.js";
   const panel = section.querySelector(".works-inner");
   const track = section.querySelector(".works-scroll-distance");
   const gallery = section.querySelector(".works-gallery");
+  const masthead = document.querySelector(".masthead");
+  const mobileLayout = matchMedia("(max-width: 570px)");
   const project = gallery.querySelector(".works-project");
   const list = gallery.querySelector(".works-list");
   const title = gallery.querySelector("#work-title");
   const description = gallery.querySelector("[data-work-description]");
-  const siteLink = gallery.querySelector("[data-work-site]");
-  const siteUrl = siteLink.querySelector("[data-work-url]");
+  const codingCategory = gallery.querySelector("[data-work-coding]");
+  const notesBody = description.parentElement;
   const number = gallery.querySelector("[data-work-number]");
   const total = gallery.querySelector("[data-work-total]");
   const status = gallery.querySelector("[data-works-status]");
-  const images = Array.from(gallery.querySelectorAll("[data-work-image]"));
-  const desktopPreview = images[0].parentElement;
+  const previews = Array.from(gallery.querySelectorAll("[data-work-image]"), (image, index) => ({
+    container: image.parentElement,
+    template: image.cloneNode(false),
+    device: index === 0 ? "pc" : "sp",
+    label: index === 0 ? "PC版" : "スマートフォン版",
+    viewWidth: index === 0 ? 1280 : 390,
+  }));
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   const works = [
@@ -43,12 +103,11 @@ import { initWorkDetails } from "./work-details.js";
       url: "https://www.shiten.co.jp/",
     },
     {
-      key: "yu-dental",
-      short: "ゆう歯科",
-      title: "ゆう歯科口腔外科クリニック 登戸院",
-      titleParts: ["ゆう歯科口腔外科", "クリニック 登戸院"],
-      description: "歯科クリニックのWebサイト。院内の写真や診療別のアイコンで、医院の雰囲気と診療内容を伝える構成です。",
-      url: "https://yu-shika.jp/",
+      key: "najico",
+      short: "ナジコ",
+      title: "株式会社ナジコ",
+      description: "鉄道関連機器や産業機械を扱う株式会社ナジコのコーポレートサイト。写真やイラストを使い、2つの事業と製品を紹介しています。",
+      url: "https://www.najico.co.jp/",
     },
     {
       key: "toku",
@@ -57,23 +116,27 @@ import { initWorkDetails } from "./work-details.js";
       description: "経営コンサルティング会社のコーポレートサイト。支援内容をイラストで可視化し、サービスや実績をたどりやすく整理しました。",
     },
     {
-      key: "najico",
-      short: "ナジコ",
-      title: "株式会社ナジコ",
-      description: "鉄道関連機器や産業機械を扱う株式会社ナジコのコーポレートサイト。写真やイラストを使い、2つの事業と製品を紹介しています。",
+      key: "yu-dental",
+      coding: true,
+      short: "ゆう歯科",
+      title: "ゆう歯科口腔外科クリニック 登戸院",
+      titleParts: ["ゆう歯科口腔外科", "クリニック 登戸院"],
+      description: "歯科クリニックのWebサイト。院内の写真や診療別のアイコンで、医院の雰囲気と診療内容を伝える構成です。",
+      url: "https://yu-shika.jp/",
     },
     {
       key: "minaminaruse",
       short: "南成瀬歯科医院",
       title: "南成瀬歯科医院",
       description: "町田市の南成瀬歯科医院のWebサイト。院内の写真とともに診療内容や医院の特徴を紹介し、初診の案内や予約への導線を設けています。",
+      url: "https://minaminaruse-dc.com/",
     },
     {
       key: "soranoie",
       short: "空の家",
       title: "空の家",
       description: "家財整理と不動産の相談を一括で受け付けるサービスのWebサイト。空と家のイラストを使い、サービス内容や相談の窓口を紹介しています。",
-      staticDesktop: true,
+      url: "https://soranoie-akiya.com/",
     },
   ];
 
@@ -91,19 +154,18 @@ import { initWorkDetails } from "./work-details.js";
 
   function render(announce = true) {
     const work = works[selected];
-    const devices = ["PC版", "スマートフォン版"];
-    images.forEach((image, index) => {
-      image.alt = `${work.title}｜${devices[index]}`;
+    previews.forEach(({ container, device, label }) => {
+      const isStatic = device === "pc" && Boolean(work.staticDesktop);
+      container.classList.toggle("is-static", isStatic);
+      container.classList.toggle("has-live-preview", Boolean(work.url));
+      container.setAttribute("aria-label", label + "プレビュー");
+      if (work.url || isStatic) {
+        if (container === document.activeElement) buttons[selected].focus({ preventScroll: true });
+        container.removeAttribute("tabindex");
+      } else {
+        container.tabIndex = 0;
+      }
     });
-    desktopPreview.classList.toggle("is-static", Boolean(work.staticDesktop));
-    if (work.staticDesktop) {
-      if (desktopPreview === document.activeElement) buttons[selected].focus({ preventScroll: true });
-      desktopPreview.removeAttribute("tabindex");
-      desktopPreview.setAttribute("aria-label", "PC版プレビュー（静止画）");
-    } else {
-      desktopPreview.tabIndex = 0;
-      desktopPreview.setAttribute("aria-label", "PC版プレビュー");
-    }
     const titleParts = (work.titleParts ?? [work.title]).map(part => {
       const phrase = document.createElement("span");
       phrase.textContent = part;
@@ -111,14 +173,8 @@ import { initWorkDetails } from "./work-details.js";
     });
     title.replaceChildren(...titleParts.flatMap((phrase, index) => index ? [" ", phrase] : [phrase]));
     description.textContent = work.description;
-    if (work.url) {
-      siteUrl.textContent = work.url;
-      siteLink.href = work.url;
-    } else {
-      if (siteLink === document.activeElement) buttons[selected].focus({ preventScroll: true });
-      siteLink.removeAttribute("href");
-    }
-    siteLink.hidden = !work.url;
+    codingCategory.hidden = !work.coding;
+    notesBody.scrollTop = 0;
     number.textContent = numberText(selected);
     buttons.forEach((button, index) => {
       button.toggleAttribute("data-active", index === selected);
@@ -130,18 +186,45 @@ import { initWorkDetails } from "./work-details.js";
     }
   }
 
+  function createPreview(work, { template, device, label, viewWidth }) {
+    const name = work.title + "｜" + label;
+    if (!work.url) {
+      const image = template.cloneNode(false);
+      image.loading = "eager";
+      image.src = source(work, device);
+      image.alt = name;
+      return image;
+    }
+
+    const frame = document.createElement("iframe");
+    frame.className = "works-live-frame";
+    frame.title = name + "のサイトプレビュー";
+    frame.width = viewWidth;
+    frame.loading = "lazy";
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+    if (device === "pc" && work.staticDesktop) frame.tabIndex = -1;
+    frame.src = work.url;
+    return frame;
+  }
+
+  function sizePreviews() {
+    previews.forEach(({ container, viewWidth }) => {
+      if (!container.classList.contains("has-live-preview") || !container.clientWidth) return;
+      const scale = container.clientWidth / viewWidth;
+      container.style.setProperty("--works-frame-scale", scale);
+      container.style.setProperty("--works-frame-height", `${container.clientHeight / scale}px`);
+    });
+  }
+
   async function select(index, announce = true) {
     selected = index;
     const revision = ++transition;
-    // Decode the new image elements before fading out the currently visible work.
-    const replacements = images.map((image, position) => {
-      const replacement = image.cloneNode(false);
-      replacement.loading = "eager";
-      replacement.src = source(works[index], position === 0 ? "pc" : "sp");
-      return replacement;
-    });
-    await Promise.allSettled(replacements.map(image => image.decode()));
-    if (revision !== transition) return;
+    const work = works[index];
+    const replacements = previews.map(preview => createPreview(work, preview));
+    if (!work.url) {
+      await Promise.allSettled(replacements.map(image => image.decode()));
+      if (revision !== transition) return;
+    }
 
     const direction = Math.sign(index - displayed);
     const animate = !reducedMotion.matches;
@@ -159,12 +242,15 @@ import { initWorkDetails } from "./work-details.js";
 
     displayed = index;
     replacements.forEach((replacement, position) => {
-      const preview = images[position].parentElement;
-      images[position].replaceWith(replacement);
-      images[position] = replacement;
-      preview.scrollTop = 0;
+      const { container } = previews[position];
+      if (container.contains(document.activeElement) && document.activeElement !== container) {
+        buttons[index].focus({ preventScroll: true });
+      }
+      container.replaceChildren(replacement);
+      container.scrollTop = 0;
     });
     render(announce);
+    sizePreviews();
     if (animate) {
       animation.cancel();
       animation = project.animate(
@@ -177,6 +263,7 @@ import { initWorkDetails } from "./work-details.js";
   function syncScroll() {
     scrollFrame = 0;
     if (!scrollStep) return;
+    section.classList.toggle("is-gallery-pinned", window.scrollY >= Math.floor(scrollStart));
     const position = Math.max(0, Math.min(works.length - 1, (window.scrollY - scrollStart) / scrollStep));
     if (position !== scrollProgress) {
       scrollProgress = position;
@@ -192,8 +279,12 @@ import { initWorkDetails } from "./work-details.js";
 
   function measure() {
     // Keep the controls in reach when a short viewport cannot fit the whole panel.
-    const freeSpace = document.documentElement.clientHeight - panel.offsetHeight - 12;
-    const pin = Math.min(120, freeSpace);
+    const mobile = mobileLayout.matches;
+    const bottomGutter = mobile ? 8 : 12;
+    const freeSpace = document.documentElement.clientHeight - panel.offsetHeight - bottomGutter;
+    // Let the heading scroll behind the fixed header before pinning the mobile gallery.
+    const pinLimit = mobile ? masthead.offsetHeight + 10 - gallery.offsetTop : 120;
+    const pin = Math.min(pinLimit, freeSpace);
     section.style.setProperty("--works-pin", `${pin}px`);
     section.style.setProperty("--works-slack", `${Math.max(0, freeSpace)}px`);
     scrollStep = track.offsetHeight / works.length;
@@ -245,14 +336,18 @@ import { initWorkDetails } from "./work-details.js";
   total.textContent = `/ ${numberText(works.length - 1)}`;
   render(false);
   initWorkDetails(works, () => displayed);
+  initWorkCursor();
 
   section.classList.add("works-scroll-enabled");
   section.style.setProperty("--works-count", works.length);
   measure();
   const layoutObserver = new ResizeObserver(measure);
   layoutObserver.observe(panel);
+  layoutObserver.observe(masthead);
   layoutObserver.observe(section);
   layoutObserver.observe(document.querySelector(".hero-sequence"));
+  const previewObserver = new ResizeObserver(sizePreviews);
+  previews.forEach(({ container }) => previewObserver.observe(container));
   window.addEventListener("resize", measure, { passive: true });
   window.addEventListener("scroll", queueScroll, { passive: true });
 })();

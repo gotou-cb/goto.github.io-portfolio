@@ -160,14 +160,11 @@
             </div>
             <div class="works-notes">
               <div>
-                <p class="works-category" lang="en"><span aria-hidden="true">{</span> Web Design <span aria-hidden="true">}</span></p>
+                <p class="works-category" lang="en"><span aria-hidden="true">{</span> Web Design <span aria-hidden="true">}</span><span data-work-coding hidden> <span aria-hidden="true">{</span> Coding <span aria-hidden="true">}</span></span></p>
                 <h4 id="work-title" class="works-notes-title"><span>中央大学</span> <span>オープンキャンパス 2026</span></h4>
                 <p class="works-description" data-work-description>中央大学のオープンキャンパス特設サイト。帆船や雲のモチーフでイベントの高揚感を伝えながら、キャンパス別の開催日程を見つけやすく整理しました。</p>
-                <a class="works-site" data-work-site target="_blank" rel="noopener noreferrer" hidden>
-                  <span data-work-url></span><span aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開く）</span>
-                </a>
               </div>
-              <button type="button" class="work-detail-trigger" data-web-detail aria-haspopup="dialog" hidden><span class="work-detail-label">詳細を見る</span><span class="work-detail-plus" aria-hidden="true">+</span></button>
+              <button type="button" class="work-detail-trigger" data-web-detail aria-haspopup="dialog" data-work-cursor="View" hidden><span class="work-detail-label">詳細を見る</span><span class="work-detail-plus" aria-hidden="true"></span></button>
             </div>
           </article>
           <nav class="works-list" aria-label="掲載作品" hidden></nav>
@@ -185,17 +182,19 @@
         <div class="illustration-grid">
           <article class="illustration-project" aria-labelledby="new-year-title">
             <div class="illustration-image">
+              <button type="button" class="illustration-preview-trigger" data-illustration-preview aria-haspopup="dialog" aria-labelledby="new-year-title" data-work-cursor="View" hidden></button>
               <img src="assets/works/new-year-2025.webp" width="1800" height="1216" loading="lazy" decoding="async" alt="【社内】年賀状イラスト 2025">
             </div>
             <h4 id="new-year-title" class="illustration-project-title">【社内】年賀状イラスト 2025</h4>
-            <button type="button" class="work-detail-trigger" data-illustration-detail="new-year" aria-haspopup="dialog" hidden><span class="work-detail-label">作品詳細を見る</span><span class="work-detail-plus" aria-hidden="true">+</span></button>
+            <button type="button" class="work-detail-trigger" data-illustration-detail="new-year" aria-haspopup="dialog" data-work-cursor="View" hidden><span class="work-detail-label">詳細を見る</span><span class="work-detail-plus" aria-hidden="true"></span></button>
           </article>
           <article class="illustration-project" aria-labelledby="nijigen-title">
             <div class="illustration-image illustration-image-nijigen">
+              <button type="button" class="illustration-preview-trigger" data-illustration-preview aria-haspopup="dialog" aria-labelledby="nijigen-title" data-work-cursor="View" hidden></button>
               <img src="assets/works/nijigen-art.webp" width="1600" height="1413" loading="lazy" decoding="async" alt="にじげん webサイト メインビジュアルイラスト">
             </div>
             <h4 id="nijigen-title" class="illustration-project-title">にじげん webサイト メインビジュアルイラスト</h4>
-            <button type="button" class="work-detail-trigger" data-illustration-detail="nijigen" aria-haspopup="dialog" hidden><span class="work-detail-label">作品詳細を見る</span><span class="work-detail-plus" aria-hidden="true">+</span></button>
+            <button type="button" class="work-detail-trigger" data-illustration-detail="nijigen" aria-haspopup="dialog" data-work-cursor="View" hidden><span class="work-detail-label">詳細を見る</span><span class="work-detail-plus" aria-hidden="true"></span></button>
           </article>
         </div>
       </div>
@@ -233,14 +232,19 @@
     <div class="work-detail-bar">
       <p data-detail-category></p>
       <form method="dialog">
-        <button class="work-detail-close" aria-label="作品詳細を閉じる"><span class="work-detail-close-icon" aria-hidden="true"></span></button>
+        <button class="work-detail-close" aria-label="作品詳細を閉じる" data-work-cursor="Close"><span class="work-detail-close-icon" aria-hidden="true"></span></button>
       </form>
     </div>
     <article class="work-detail-content">
       <h2 id="work-detail-title" tabindex="-1" autofocus></h2>
       <div class="work-detail-layout">
-        <div class="work-detail-visual">
-          <img data-detail-image alt="" decoding="async">
+        <div class="work-detail-media">
+          <div class="work-detail-visual">
+            <img data-detail-image alt="" decoding="async">
+          </div>
+          <a class="works-site work-detail-site" data-detail-site target="_blank" rel="noopener noreferrer" hidden>
+            <span data-detail-url></span><span aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開く）</span>
+          </a>
         </div>
         <section aria-labelledby="work-detail-info">
           <div class="work-detail-info-heading">
@@ -250,8 +254,8 @@
         </section>
       </div>
       <nav class="work-detail-navigation" aria-label="別の作品を見る">
-        <button type="button" data-detail-step="-1"><span>← 前の作品</span><strong></strong></button>
-        <button type="button" data-detail-step="1"><span>次の作品 →</span><strong></strong></button>
+        <button type="button" data-detail-step="-1" data-work-cursor="View"><span>← 前の作品</span><strong></strong></button>
+        <button type="button" data-detail-step="1" data-work-cursor="View"><span>次の作品 →</span><strong></strong></button>
       </nav>
     </article>
   </dialog>

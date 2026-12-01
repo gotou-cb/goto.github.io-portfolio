@@ -3,6 +3,7 @@
 
   const root = document.documentElement;
   const canvas = document.querySelector(".works-flight");
+  const flightLayer = canvas.parentElement;
   const hero = document.querySelector(".stage");
   const artwork = hero.querySelector(".artwork");
   const intro = document.querySelector(".hero-interlude");
@@ -52,22 +53,26 @@
     if (!launch || motion.matches) return;
     const viewport = root.clientHeight;
     const scroll = window.scrollY - launch.start;
-    const destination = Math.min(launch.introAt, Math.max(0, scroll));
+    const arrived = scroll >= launch.arrivalAt;
+    const destination = Math.min(launch.arrivalAt, Math.max(0, scroll));
     const elapsed = Math.min(now - (lastTick ?? now - 16), 64);
     lastTick = now;
     // Interpolate wheel steps while allowing direct navigation to catch up immediately.
-    if (visualDistance === undefined || Math.abs(scroll - lastScroll) > viewport * .9) {
+    if (arrived || visualDistance === undefined || Math.abs(scroll - lastScroll) > viewport * .9) {
       visualDistance = destination;
     } else {
       visualDistance = mix(visualDistance, destination, 1 - Math.exp(-elapsed / 68));
       if (Math.abs(destination - visualDistance) < .2) visualDistance = destination;
     }
     lastScroll = scroll;
-    const centered = ease((visualDistance / launch.introAt - .32) / .60);
+    const centered = ease((visualDistance / launch.arrivalAt - .32) / .60);
     const x = mix(launch.x, launch.centerX, centered);
     const centerY = introPlanet.getBoundingClientRect().top;
     const y = mix(launch.y - scroll, centerY, centered);
     const radius = mix(launch.radius, launch.centerRadius, centered);
+    // Once the globe reaches Works, its position belongs to the section.
+    const parent = arrived ? introPlanet : flightLayer;
+    if (canvas.parentElement !== parent) parent.append(canvas);
     const visible = intro.getBoundingClientRect().bottom > 0 && y + radius > 0 && y - radius < viewport;
     canvas.style.visibility = visible ? "visible" : "hidden";
     if (!visible) {
@@ -88,7 +93,9 @@
       paintState = "";
     }
     const center = side / 2;
-    const transform = "translate3d(" + (x - center) + "px, " + (y - center) + "px, 0)";
+    const drawX = arrived ? 0 : x;
+    const drawY = arrived ? 0 : y;
+    const transform = "translate3d(" + (drawX - center) + "px, " + (drawY - center) + "px, 0)";
     if (transform !== lastTransform) {
       canvas.style.transform = transform;
       lastTransform = transform;
@@ -347,12 +354,13 @@
     const centerX = stage.left + stage.width / 2;
     const start = stage.top + window.scrollY;
     const introBounds = intro.getBoundingClientRect();
-    const introAt = Math.max(1, introBounds.top - stage.top);
+    const scrollInset = parseFloat(getComputedStyle(root).scrollPaddingBlockStart) || 0;
+    const arrivalAt = Math.max(1, introBounds.top - stage.top - scrollInset);
     const preferredRadius = Math.min(stage.width * (stacked ? .445 : .34), stage.height * (stacked ? .36 : .40), 398);
     const centerRadius = Math.min(stage.width * (stacked ? .18 : .115), root.clientHeight * .135, 145);
     launch = {
       start,
-      introAt,
+      arrivalAt,
       x: artworkBounds.left + artworkBounds.width / 2,
       y: artworkBounds.top - stage.top + artworkBounds.height / 2,
       radius: Math.max(artworkBounds.width * .58, preferredRadius),
