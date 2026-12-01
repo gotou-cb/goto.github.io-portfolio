@@ -169,6 +169,7 @@ export function initWorkDetails(works, getDisplayedWork) {
 
   let index = 0;
   let opener;
+  const closeForm = dialog.querySelector(".work-detail-close").form;
   const neighbor = step => (index + step + projects.length) % projects.length;
 
   function render() {
@@ -208,6 +209,50 @@ export function initWorkDetails(works, getDisplayedWork) {
     title.focus({ preventScroll: true });
   }));
   dialog.addEventListener("close", () => opener?.focus({ preventScroll: true }));
+
+  async function close(event) {
+    event.preventDefault();
+    if (!dialog.open || dialog.classList.contains("is-closing")) return;
+
+    const current = getComputedStyle(dialog);
+    const opacity = current.opacity;
+    const transform = current.transform;
+    const backdropOpacity = getComputedStyle(dialog, "::backdrop").opacity;
+    dialog.style.setProperty("--work-detail-exit-opacity", opacity);
+    dialog.style.setProperty("--work-detail-exit-transform", transform);
+    dialog.style.setProperty("--work-detail-exit-backdrop-opacity", backdropOpacity);
+    dialog.classList.add("is-closing");
+
+    const exit = dialog.getAnimations().find(animation => animation.animationName === "work-detail-exit");
+    if (exit) await exit.finished.catch(() => {});
+
+    dialog.close();
+    dialog.classList.remove("is-closing");
+    dialog.style.removeProperty("--work-detail-exit-opacity");
+    dialog.style.removeProperty("--work-detail-exit-transform");
+    dialog.style.removeProperty("--work-detail-exit-backdrop-opacity");
+  }
+
+  closeForm.addEventListener("submit", close);
+  dialog.addEventListener("cancel", close);
+
+  function isBackdrop(event) {
+    if (event.target !== dialog) return false;
+    const bounds = dialog.getBoundingClientRect();
+    return event.clientX < bounds.left || event.clientX >= bounds.right
+      || event.clientY < bounds.top || event.clientY >= bounds.bottom;
+  }
+
+  let pressedBackdrop = false;
+  dialog.addEventListener("pointerdown", event => {
+    pressedBackdrop = event.button === 0 && isBackdrop(event);
+  });
+  dialog.addEventListener("pointercancel", () => { pressedBackdrop = false; });
+  dialog.addEventListener("click", event => {
+    const closeRequested = pressedBackdrop && isBackdrop(event);
+    pressedBackdrop = false;
+    if (closeRequested) close(event);
+  });
   webTrigger.addEventListener("click", () => show(getDisplayedWork(), webTrigger));
   webTrigger.hidden = false;
   illustrationTriggers.forEach((button, position) => {
