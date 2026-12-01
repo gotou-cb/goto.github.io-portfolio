@@ -311,7 +311,7 @@
   slideButtons.forEach((button, index) => {
     button.addEventListener("click", () => selectSlide(index, true));
   });
-  document.querySelectorAll(".masthead-jump").forEach(link => {
+  document.querySelectorAll(".masthead-jump, .works-intro-links a[href^='#']").forEach(link => {
     link.addEventListener("click", event => {
       if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const target = document.getElementById(link.hash.slice(1));
