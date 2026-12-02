@@ -205,7 +205,7 @@
         }
       }
       const aura = ctx.createRadialGradient(x, y, 0, x, y, radius * 5);
-      aura.addColorStop(0, lead ? "#d8433e" : "#241e1e");
+      aura.addColorStop(0, lead ? "#d8433e" : "#962828af");
       aura.addColorStop(1, "rgba(31, 14, 14, 0)");
       ctx.fillStyle = aura;
       ctx.fillRect(x - radius * 5, y - radius * 5, radius * 10, radius * 10);
