@@ -205,13 +205,13 @@
         }
       }
       const aura = ctx.createRadialGradient(x, y, 0, x, y, radius * 5);
-      aura.addColorStop(0, lead ? "rgba(69,137,255,.67)" : "rgba(220,220,220,.28)");
-      aura.addColorStop(1, "rgba(220,220,220,0)");
+      aura.addColorStop(0, lead ? "#d8433e" : "#241e1e");
+      aura.addColorStop(1, "rgba(31, 14, 14, 0)");
       ctx.fillStyle = aura;
       ctx.fillRect(x - radius * 5, y - radius * 5, radius * 10, radius * 10);
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fillStyle = lead ? "#9cc6ff" : "#f0f0f0";
+      ctx.fillStyle = lead ? "#201a1a" : "#d8433e";
       ctx.fill();
     });
     ctx.globalAlpha = 1;
