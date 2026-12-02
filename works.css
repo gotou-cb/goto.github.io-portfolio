@@ -1,3 +1,8 @@
+.masthead-name-link {
+  display: flex;
+  gap: 0.75rem;
+}
+
 .masthead-links {
   display: flex;
   align-items: center;
@@ -469,6 +474,7 @@
   max-inline-size: 100%;
   min-block-size: 2.75rem;
   margin-block-start: 0.25rem;
+  margin-left: auto;
   color: var(--accent-text);
   font-size: 0.75rem;
   font-weight: 500;
@@ -919,6 +925,11 @@ html:has(.work-detail[open]) {
 .work-detail-content h2:focus {
   outline: none;
 }
+
+.work-detail-media {
+  display: grid;
+}
+
 .work-detail-visual {
   display: grid;
   place-items: center;
@@ -1097,8 +1108,10 @@ html:has(.work-detail[open]) {
     gap: 0.875rem;
   }
   .masthead-name {
-    gap: 0.45rem;
     white-space: nowrap;
+  }
+  .masthead-name-link {
+    gap: 0.45rem;
   }
   .masthead-links {
     gap: 0.65rem;
