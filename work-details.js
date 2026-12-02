@@ -5,8 +5,8 @@ const labels = [
   "担当業務",
   "担当期間",
   "ターゲット",
-  "作品のデザインの背景、理由",
-  "立ち位置・携わった範囲",
+  "デザイン背景",
+  "携わった範囲",
   "工夫したポイント",
   "製作工程",
 ];
@@ -15,7 +15,7 @@ const labels = [
 const drafts = {
   chuo: [
     "中央大学",
-    "Figma、Adobe Photoshop、Adobe Illustrator",
+    "Adobe Illustrator",
     "約45時間",
     "画面構成、メインビジュアル、PC・スマートフォンの画面デザイン",
     "約3週間",
@@ -27,7 +27,7 @@ const drafts = {
   ],
   medistage: [
     "MEDiSTAGE",
-    "Figma、Adobe Photoshop",
+    "Adobe Illustrator",
     "約40時間",
     "情報設計、トップページのデザイン、主要ボタンの設計",
     "約3週間",
@@ -38,8 +38,8 @@ const drafts = {
     "利用場面の整理 → 導線設計 → 画面デザイン → レスポンシブ調整",
   ],
   hataraku: [
-    "はたらくおうち（ブランド名）",
-    "Figma、Adobe Photoshop",
+    "はたらくおうち",
+    "Adobe Illustrator",
     "約40時間",
     "ワイヤーフレーム、写真選定、PC・スマートフォンの画面デザイン",
     "約3週間",
@@ -51,7 +51,7 @@ const drafts = {
   ],
   "yu-dental": [
     "ゆう歯科口腔外科クリニック 登戸院",
-    "Figma、Adobe Illustrator、Adobe Photoshop",
+    "Adobe Illustrator",
     "約36時間",
     "トップページのデザイン、診療アイコンの調整、スマートフォン展開",
     "約3週間",
@@ -63,7 +63,7 @@ const drafts = {
   ],
   toku: [
     "TOKUジャパン株式会社",
-    "Figma、Adobe Illustrator",
+    "Adobe Illustrator、CLIP STUDIO PAINT",
     "約38時間",
     "構成案、イラストの配置、主要画面のデザイン",
     "約3週間",
@@ -75,7 +75,7 @@ const drafts = {
   ],
   najico: [
     "株式会社ナジコ",
-    "Figma、Adobe Photoshop、Adobe Illustrator",
+    "Adobe Illustrator",
     "約50時間",
     "トップページの構成・デザイン、製品画像の配置、スマートフォン展開",
     "約4週間",
@@ -87,7 +87,7 @@ const drafts = {
   ],
   minaminaruse: [
     "南成瀬歯科医院",
-    "Figma、Adobe Photoshop",
+    "Adobe Illustrator",
     "約42時間",
     "トップページのデザイン、診療案内、初診・予約導線の設計",
     "約3週間",
@@ -99,7 +99,7 @@ const drafts = {
   ],
   soranoie: [
     "株式会社空の家",
-    "Figma、Adobe Photoshop、Adobe Illustrator",
+    "Adobe Illustrator、AI",
     "約44時間",
     "メインビジュアルの構成、サービス説明、問い合わせ導線のデザイン",
     "約4週間",
@@ -190,8 +190,11 @@ export function initWorkDetails(works, getDisplayedWork) {
     dialog.dataset.category = item.category;
     facts.replaceChildren(...labels.map((label, position) => {
       const row = document.createElement("div");
+      row.className = "work-detail-fact";
       const term = document.createElement("dt");
+      term.className = "work-detail-fact-term";
       const definition = document.createElement("dd");
+      definition.className = "work-detail-fact-definition";
       term.textContent = label;
       definition.textContent = drafts[item.key][position];
       row.append(term, definition);

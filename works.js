@@ -151,6 +151,27 @@ function initWorkCursor() {
   let scrollStep = 0;
   let scrollFrame = 0;
   let scrollProgress = -1;
+  let hasWarmedSelectedPreview = false;
+  const preconnectedOrigins = new Set();
+
+  function preconnect(url) {
+    if (!url) return;
+    const origin = new URL(url).origin;
+    if (preconnectedOrigins.has(origin)) return;
+    preconnectedOrigins.add(origin);
+    const link = document.createElement("link");
+    link.rel = "preconnect";
+    link.href = origin;
+    link.crossOrigin = "anonymous";
+    document.head.append(link);
+  }
+
+  function primeWork(index) {
+    [index - 1, index, index + 1].forEach(candidate => {
+      const work = works[candidate];
+      if (work) preconnect(work.url);
+    });
+  }
 
   function render(announce = true) {
     const work = works[selected];
@@ -200,7 +221,9 @@ function initWorkCursor() {
     frame.className = "works-live-frame";
     frame.title = name + "のサイトプレビュー";
     frame.width = viewWidth;
-    frame.loading = "lazy";
+    // The section preconnects before it comes into view. Once a project is selected,
+    // loading immediately keeps the preview from waiting on browser lazy-load heuristics.
+    frame.loading = "eager";
     frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
     if (device === "pc" && work.staticDesktop) frame.tabIndex = -1;
     frame.src = work.url;
@@ -218,11 +241,15 @@ function initWorkCursor() {
 
   async function select(index, announce = true) {
     selected = index;
+    primeWork(index);
     const revision = ++transition;
     const work = works[index];
-    const replacements = previews.map(preview => createPreview(work, preview));
+    const replacements = previews.map(preview => {
+      if (mobileLayout.matches && preview.device === "sp") return null;
+      return createPreview(work, preview);
+    });
     if (!work.url) {
-      await Promise.allSettled(replacements.map(image => image.decode()));
+      await Promise.allSettled(replacements.filter(Boolean).map(image => image.decode()));
       if (revision !== transition) return;
     }
 
@@ -246,7 +273,7 @@ function initWorkCursor() {
       if (container.contains(document.activeElement) && document.activeElement !== container) {
         buttons[index].focus({ preventScroll: true });
       }
-      container.replaceChildren(replacement);
+      container.replaceChildren(...(replacement ? [replacement] : []));
       container.scrollTop = 0;
     });
     render(announce);
@@ -338,6 +365,15 @@ function initWorkCursor() {
   initWorkDetails(works, () => displayed);
   initWorkCursor();
 
+  const previewWarmup = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting) || hasWarmedSelectedPreview) return;
+    hasWarmedSelectedPreview = true;
+    primeWork(selected);
+    select(selected, false);
+    previewWarmup.disconnect();
+  }, { rootMargin: "650px 0px" });
+  previewWarmup.observe(gallery);
+
   section.classList.add("works-scroll-enabled");
   section.style.setProperty("--works-count", works.length);
   measure();
@@ -350,4 +386,5 @@ function initWorkCursor() {
   previews.forEach(({ container }) => previewObserver.observe(container));
   window.addEventListener("resize", measure, { passive: true });
   window.addEventListener("scroll", queueScroll, { passive: true });
+  mobileLayout.addEventListener("change", () => select(selected, false));
 })();
